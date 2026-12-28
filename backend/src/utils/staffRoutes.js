@@ -62,6 +62,15 @@ export function staffRoutes(Model, role, lookupField = 'id') {
         password: temporaryPassword,
       });
 
+      if (notifications.email !== 'sent' && notifications.sms !== 'sent') {
+        await Account.deleteOne({ _id: account._id });
+        await Model.deleteOne({ _id: profile._id });
+        return res.status(502).json({
+          message: 'The account was not created because neither email nor SMS could deliver the login details. Check both notification services and try again.',
+          notifications,
+        });
+      }
+
       res.status(201).json({
         ...profile.toObject(),
         login: { email: normalizedEmail, role },
@@ -77,14 +86,22 @@ export function staffRoutes(Model, role, lookupField = 'id') {
   const update = async (req, res) => {
     try {
       const updates = { ...req.body };
-      delete updates.email;
-      delete updates.phone;
+      const existing = await Model.findOne({ [lookupField]: req.params.value });
+      if (!existing) return res.status(404).json({ message: 'Not found' });
+
+      if (updates.email) {
+        updates.email = updates.email.trim().toLowerCase();
+        const duplicate = await Account.findOne({ email: updates.email, role, _id: { $ne: (await Account.findOne({ email: existing.email, role }))?._id } });
+        if (duplicate) return res.status(409).json({ message: 'An account with this email already exists.' });
+        await Account.updateOne({ email: existing.email, role }, { $set: { email: updates.email } });
+      }
+      if (typeof updates.phone === 'string') updates.phone = updates.phone.trim();
+
       const record = await Model.findOneAndUpdate(
         { [lookupField]: req.params.value },
         updates,
         { new: true, runValidators: true }
       );
-      if (!record) return res.status(404).json({ message: 'Not found' });
       res.json(record);
     } catch (error) {
       res.status(400).json({ message: error.message });
