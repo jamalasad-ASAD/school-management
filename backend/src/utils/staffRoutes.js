@@ -4,6 +4,18 @@ import bcrypt from 'bcryptjs';
 import Account from '../models/Account.js';
 import { sendLoginCredentials, hasNotificationProvider } from '../services/credentialNotifications.js';
 
+function normalizePhone(value) {
+  const compact = String(value || '').replace(/[\\s().-]/g, '');
+  let normalized = compact;
+  if (/^\\d{10}$/.test(compact)) normalized = `+91${compact}`;
+  else if (/^0\\d{10}$/.test(compact)) normalized = `+91${compact.slice(1)}`;
+  else if (/^00\\d+$/.test(compact)) normalized = `+${compact.slice(2)}`;
+  if (!/^\\+[1-9]\\d{7,14}$/.test(normalized)) {
+    throw new Error('Enter a valid mobile number with country code, e.g. +91 9876543210.');
+  }
+  return normalized;
+}
+
 export function staffRoutes(Model, role, lookupField = 'id') {
   const router = Router();
 
@@ -40,13 +52,14 @@ export function staffRoutes(Model, role, lookupField = 'id') {
       }
 
       const normalizedEmail = email.trim().toLowerCase();
+      const normalizedPhone = normalizePhone(phone);
       if (await Account.exists({ email: normalizedEmail })) {
         return res.status(409).json({ message: 'An account with this email already exists.' });
       }
 
       const temporaryPassword = randomBytes(9).toString('base64url');
       const passwordHash = await bcrypt.hash(temporaryPassword, 12);
-      profile = await Model.create({ ...req.body, email: normalizedEmail, phone: phone.trim() });
+      profile = await Model.create({ ...req.body, email: normalizedEmail, phone: normalizedPhone });
       account = await Account.create({
         name: name.trim(),
         email: normalizedEmail,
@@ -57,7 +70,7 @@ export function staffRoutes(Model, role, lookupField = 'id') {
       const notifications = await sendLoginCredentials({
         name: name.trim(),
         email: normalizedEmail,
-        phone: phone.trim(),
+        phone: normalizedPhone,
         role,
         password: temporaryPassword,
       });
@@ -104,7 +117,7 @@ export function staffRoutes(Model, role, lookupField = 'id') {
           await linkedAccount.save();
         }
       }
-      if (typeof updates.phone === 'string') updates.phone = updates.phone.trim();
+      if (typeof updates.phone === 'string') updates.phone = normalizePhone(updates.phone);
 
       const record = await Model.findOneAndUpdate(
         { [lookupField]: req.params.value },
