@@ -2,8 +2,10 @@ import mongoose from 'mongoose';
 
 const studentSchema = new mongoose.Schema(
   {
-    id: { type: String, required: true, unique: true }, // e.g. STD-1001 (kept as string to match frontend)
+    id: { type: String, required: true, unique: true },
     name: { type: String, required: true },
+    email: { type: String, lowercase: true, trim: true, default: '' },
+    phone: { type: String, trim: true, default: '' },
     class: { type: String, default: '10-A' },
     rollNo: { type: String, default: '' },
     attendance: { type: String, enum: ['Present', 'Absent'], default: 'Present' },
