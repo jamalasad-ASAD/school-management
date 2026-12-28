@@ -66,6 +66,8 @@ export default function FacultySection({ teachers = [], setTeachers }) {
           ...formData,
         });
         setTeachers(prev => [...prev, created]);
+        const delivery = created.notifications || {};
+        alert(`Teacher account created. Email: ${delivery.email || 'unknown'}, SMS: ${delivery.sms || 'unknown'}.`);
       }
       setIsModalOpen(false);
     } catch (err) {
