@@ -1,4 +1,4 @@
-import { crudRoutes } from '../utils/crudRoutes.js';
 import Teacher from '../models/Teacher.js';
+import { staffRoutes } from '../utils/staffRoutes.js';
 
-export default crudRoutes(Teacher, 'id');
+export default staffRoutes(Teacher, 'teacher', 'id');
