@@ -69,7 +69,10 @@ export default function StudentSection({ students, setStudents }) {
     e.preventDefault();
     try {
       if (editingStudent) {
-        const updated = await api.updateStudent(editingStudent.id, formData);
+        const updated = await api.updateStudent(editingStudent.id, {
+          ...formData,
+          contact: formData.parentContact,
+        });
         setStudents(prev => prev.map(s => s.id === editingStudent.id ? updated : s));
       } else {
         const created = await api.createStudent({
