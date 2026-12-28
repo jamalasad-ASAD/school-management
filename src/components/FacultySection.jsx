@@ -307,6 +307,7 @@ export default function FacultySection({ teachers = [], setTeachers }) {
                   <input 
                     type="email" 
                     name="email" 
+                    required={!editingTeacher} 
                     value={formData.email} 
                     onChange={handleInputChange} 
                     placeholder="faculty@school.com"
