@@ -64,6 +64,7 @@ export default function FacultySection({ teachers = [], setTeachers }) {
         const created = await api.createTeacher({
           id: `FAC-${Date.now().toString().slice(-4)}`,
           ...formData,
+          classTeacher: formData.assignedClass,
         });
         setTeachers(prev => [...prev, created]);
         const delivery = created.notifications || {};
