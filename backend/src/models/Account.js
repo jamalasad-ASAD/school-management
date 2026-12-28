@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 
-// NOTE: Kept simple as requested — password is stored as plain text, no hashing/JWT.
-// For a real production app, this should use bcrypt + JWT sessions.
+// Passwords are stored as bcrypt hashes by the account and authentication routes.
+// Authentication tokens/sessions can be added separately when the app adopts session-based auth.
 const accountSchema = new mongoose.Schema(
   {
     name: { type: String, default: '' },
