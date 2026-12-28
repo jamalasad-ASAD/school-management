@@ -16,6 +16,8 @@ export default function StudentSection({ students, setStudents }) {
     name: '',
     class: 'Class 10',
     rollNo: '',
+    email: '',
+    phone: '',
     parentContact: '',
     feesPaid: false
   });
@@ -43,7 +45,7 @@ export default function StudentSection({ students, setStudents }) {
   // Open Modal for Add
   const handleOpenAddModal = () => {
     setEditingStudent(null);
-    setFormData({ name: '', class: 'Class 10', rollNo: '', parentContact: '', feesPaid: false });
+    setFormData({ name: '', class: 'Class 10', rollNo: '', email: '', phone: '', parentContact: '', feesPaid: false });
     setIsModalOpen(true);
   };
 
@@ -54,7 +56,9 @@ export default function StudentSection({ students, setStudents }) {
       name: student.name,
       class: student.class,
       rollNo: student.rollNo,
-      parentContact: student.parentContact || '',
+      email: student.email || '',
+      phone: student.phone || '',
+      parentContact: student.contact || student.parentContact || '',
       feesPaid: student.feesPaid
     });
     setIsModalOpen(true);
@@ -71,6 +75,7 @@ export default function StudentSection({ students, setStudents }) {
         const created = await api.createStudent({
           id: `STU-${Date.now().toString().slice(-4)}`,
           ...formData,
+          contact: formData.parentContact,
         });
         setStudents(prev => [...prev, created]);
       }
@@ -307,6 +312,17 @@ export default function StudentSection({ students, setStudents }) {
                     placeholder="e.g. 101"
                     className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:border-emerald-500 font-medium"
                   />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Student Login Email *</label>
+                  <input type="email" name="email" required value={formData.email} onChange={handleInputChange} placeholder="student@school.com" className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:border-emerald-500 font-medium" />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Student Mobile *</label>
+                  <input type="tel" name="phone" required value={formData.phone} onChange={handleInputChange} placeholder="+91 9876543210" className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:border-emerald-500 font-medium" />
                 </div>
               </div>
 
