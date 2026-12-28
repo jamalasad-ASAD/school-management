@@ -78,6 +78,8 @@ export default function StudentSection({ students, setStudents }) {
           contact: formData.parentContact,
         });
         setStudents(prev => [...prev, created]);
+        const delivery = created.notifications || {};
+        alert(`Student account created. Email: ${delivery.email || 'unknown'}, SMS: ${delivery.sms || 'unknown'}.`);
       }
       setIsModalOpen(false);
     } catch (err) {
