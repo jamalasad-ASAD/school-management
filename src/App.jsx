@@ -346,7 +346,7 @@ export default function App() {
                         <td className="p-3 font-bold">{account.name || 'N/A'}</td>
                         <td className="p-3 text-slate-600 dark:text-slate-300 font-medium">{account.email}</td>
                         <td className="p-3 font-mono bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded text-[11px] w-max font-bold text-rose-500">
-                          {account.password}
+                          Password is securely stored
                         </td>
                         <td className="p-3">
                           <span className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${
