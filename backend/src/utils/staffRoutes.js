@@ -35,7 +35,7 @@ export function staffRoutes(Model, role, lookupField = 'id') {
       }
       if (!hasNotificationProvider()) {
         return res.status(503).json({
-          message: 'Email/SMS service is not configured. Add SMTP and Twilio settings to backend .env before creating a login account.',
+          message: 'Both email and SMS services must be configured. Add SMTP and Twilio settings to backend .env before creating a login account.',
         });
       }
 
