@@ -64,5 +64,5 @@ export async function sendLoginCredentials({ name, email, phone, role, password 
 }
 
 export function hasNotificationProvider() {
-  return Boolean(getEmailTransport() || getSmsClient());
+  return Boolean(getEmailTransport() && getSmsClient());
 }
