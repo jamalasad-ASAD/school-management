@@ -91,9 +91,18 @@ export function staffRoutes(Model, role, lookupField = 'id') {
 
       if (updates.email) {
         updates.email = updates.email.trim().toLowerCase();
-        const duplicate = await Account.findOne({ email: updates.email, role, _id: { $ne: (await Account.findOne({ email: existing.email, role }))?._id } });
-        if (duplicate) return res.status(409).json({ message: 'An account with this email already exists.' });
-        await Account.updateOne({ email: existing.email, role }, { $set: { email: updates.email } });
+        const linkedAccount = existing.email
+          ? await Account.findOne({ email: existing.email, role })
+          : null;
+        const duplicateQuery = { email: updates.email, role };
+        if (linkedAccount) duplicateQuery._id = { $ne: linkedAccount._id };
+        if (await Account.exists(duplicateQuery)) {
+          return res.status(409).json({ message: 'An account with this email already exists.' });
+        }
+        if (linkedAccount) {
+          linkedAccount.email = updates.email;
+          await linkedAccount.save();
+        }
       }
       if (typeof updates.phone === 'string') updates.phone = updates.phone.trim();
 
