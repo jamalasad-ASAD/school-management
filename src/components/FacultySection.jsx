@@ -295,6 +295,7 @@ export default function FacultySection({ teachers = [], setTeachers }) {
                   <input 
                     type="text" 
                     name="phone" 
+                    required={!editingTeacher} 
                     value={formData.phone} 
                     onChange={handleInputChange} 
                     placeholder="+91 9876543210"
