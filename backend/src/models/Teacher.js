@@ -2,8 +2,10 @@ import mongoose from 'mongoose';
 
 const teacherSchema = new mongoose.Schema(
   {
-    id: { type: String, required: true, unique: true }, // e.g. TCH-201
+    id: { type: String, required: true, unique: true },
     name: { type: String, required: true },
+    email: { type: String, lowercase: true, trim: true, default: '' },
+    phone: { type: String, trim: true, default: '' },
     subject: { type: String, default: '' },
     classTeacher: { type: String, default: '' },
     salaryPaid: { type: Boolean, default: false },
